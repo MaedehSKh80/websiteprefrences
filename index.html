@@ -2,154 +2,226 @@
 <html lang="fa" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>ثبت سفارش فروشگاه</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172b4d" />
+    <title>فرم اطلاعات فروشگاه اینترنتی</title>
     <link rel="stylesheet" href="style.css" />
+    <style>
+      .hidden-frame {
+        display: none;
+        width: 0;
+        height: 0;
+        border: 0;
+      }
+    </style>
   </head>
   <body>
-    <main>
-      <header>
-        <small>واحد راه‌اندازی فروشگاه اینترنتی</small>
-        <h1>پرونده طراحی فروشگاه شما</h1>
-        <p class="hint">اطلاعات را تکمیل و در مرحله آخر بررسی کنید.</p>
-        <div
-          class="track"
-          role="progressbar"
-          aria-label="پیشرفت"
-          aria-valuemin="0"
-          aria-valuemax="100"
-        >
-          <div class="bar" id="bar"></div>
-        </div>
-        <div class="steps" id="steps"></div>
+    <main class="shell">
+      <header class="hero">
+        <div class="brand-mark">B</div>
+        <p class="eyebrow">فرم راه‌اندازی فروشگاه اینترنتی</p>
+        <h1>اطلاعات فروشگاهت رو ثبت کن</h1>
+        <p class="muted">
+          فرم را مرحله‌به‌مرحله تکمیل کن. اطلاعات پس از ثبت برای تیم اجرایی
+          ارسال می‌شود.
+        </p>
+        <div class="progress"><span id="progressBar"></span></div>
+        <div class="step-caption" id="stepCaption">مرحله ۱ از ۵</div>
       </header>
-      <form id="form" novalidate>
-        <section>
-          <h2>۱. مشخصات مخاطب</h2>
-          <label for="name">نام و نام خانوادگی</label
-          ><input
-            id="name"
-            maxlength="100"
-            required
-            autocomplete="name"
-          /><label>تاریخ تولد شمسی</label>
-          <div class="birth-grid">
+
+      <form id="customerForm" novalidate>
+        <section class="step active" data-step="0">
+          <h2>اطلاعات فردی</h2>
+          <div class="grid two">
+            <label
+              >نام و نام خانوادگی
+              <input
+                id="fullName"
+                name="fullName"
+                autocomplete="name"
+                maxlength="80"
+                required
+              />
+            </label>
+            <label
+              >شهر
+              <input id="city" name="city" maxlength="50" required />
+            </label>
+            <label
+              >شماره موبایل
+              <input
+                id="mobile"
+                name="mobile"
+                inputmode="numeric"
+                maxlength="11"
+                placeholder="09xxxxxxxxx"
+                required
+              />
+            </label>
+            <label
+              >کد ملی
+              <input
+                id="nationalId"
+                name="nationalId"
+                inputmode="numeric"
+                maxlength="10"
+                required
+              />
+            </label>
+          </div>
+          <div class="birth-wrap">
+            <div class="field-title">تاریخ تولد شمسی</div>
+            <div class="grid three">
+              <label
+                >سال
+                <input
+                  id="birthYear"
+                  inputmode="numeric"
+                  maxlength="4"
+                  placeholder="مثلاً ۱۳۷۵"
+                  required
+                />
+              </label>
+              <label
+                >ماه
+                <select id="birthMonth" required>
+                  <option value="">انتخاب ماه</option>
+                  <option value="1">فروردین</option>
+                  <option value="2">اردیبهشت</option>
+                  <option value="3">خرداد</option>
+                  <option value="4">تیر</option>
+                  <option value="5">مرداد</option>
+                  <option value="6">شهریور</option>
+                  <option value="7">مهر</option>
+                  <option value="8">آبان</option>
+                  <option value="9">آذر</option>
+                  <option value="10">دی</option>
+                  <option value="11">بهمن</option>
+                  <option value="12">اسفند</option>
+                </select>
+              </label>
+              <label
+                >روز
+                <input
+                  id="birthDay"
+                  inputmode="numeric"
+                  maxlength="2"
+                  placeholder="روز"
+                  required
+                />
+              </label>
+            </div>
+          </div>
+          <label
+            >شماره کارت بانکی ۱۶ رقمی به نام خودتان
             <input
-              id="birthYear"
+              id="cardNumber"
+              name="cardNumber"
               inputmode="numeric"
-              maxlength="4"
-              placeholder="سال؛ مثلاً ۱۳۷۵"
-              required
-            /><select id="birthMonth" required>
-              <option value="">ماه تولد</option>
-              <option value="1">فروردین</option>
-              <option value="2">اردیبهشت</option>
-              <option value="3">خرداد</option>
-              <option value="4">تیر</option>
-              <option value="5">مرداد</option>
-              <option value="6">شهریور</option>
-              <option value="7">مهر</option>
-              <option value="8">آبان</option>
-              <option value="9">آذر</option>
-              <option value="10">دی</option>
-              <option value="11">بهمن</option>
-              <option value="12">اسفند</option></select
-            ><input
-              id="birthDay"
-              inputmode="numeric"
-              maxlength="2"
-              placeholder="روز"
+              maxlength="19"
+              autocomplete="off"
+              placeholder="شماره کامل ۱۶ رقمی"
               required
             />
-          </div>
-          <label for="city">شهر</label
-          ><input id="city" maxlength="80" required /><label for="mobile"
-            >شماره موبایل</label
-          ><input
-            id="mobile"
-            inputmode="tel"
-            maxlength="11"
-            placeholder="09123456789"
-            required
-          /><label for="nid">کد ملی</label
-          ><input id="nid" inputmode="numeric" maxlength="10" required /><label
-            for="card"
-            >شماره کامل کارت بانکی به نام خودتان</label
-          ><input
-            id="card"
-            dir="ltr"
-            inputmode="numeric"
-            maxlength="19"
-            required
-          />
-          <p class="hint">
-            شماره کارت ۱۶ رقمی برای درج در سایت دریافت می‌شود. رمز، CVV2 و تاریخ
-            انقضا را وارد نکنید. اطلاعات فقط در اختیار کارشناسان مجاز قرار
-            می‌گیرد.
-          </p>
-          <label class="choice"
-            ><input type="checkbox" id="owner" />تأیید می‌کنم کارت به نام خودم
-            است و با ثبت و درج شماره کارت در سایت موافقم.</label
-          ><input
-            id="trap"
-            tabindex="-1"
-            autocomplete="off"
-            style="display: none"
-          />
-        </section>
-        <section>
-          <h2>۲. هویت فروشگاه</h2>
-          <label for="fa">نام فارسی فروشگاه</label
-          ><input id="fa" maxlength="80" required /><label for="en"
-            >نام انگلیسی (قابل ویرایش)</label
-          ><input id="en" maxlength="40" dir="ltr" required />
-          <p class="hint">
-            پیشنهاد دامنه: <b id="domain" dir="ltr">—</b> (آزاد بودن دامنه بررسی
-            نشده است.)
-          </p>
-        </section>
-        <section>
-          <h2>۳. دسته‌بندی محصولات</h2>
-          <p class="hint">
-            حداقل ۱ و حداکثر ۴ دسته انتخاب کنید. <b id="catCount"></b>
-          </p>
-          <div class="grid" id="cats"></div>
-        </section>
-        <section>
-          <h2>۴. رنگ‌بندی فروشگاه</h2>
-          <p class="hint">حداقل ۱ و حداکثر ۲ رنگ؛ اولین رنگ، رنگ اصلی است.</p>
-          <label for="palette">طیف رنگی</label
-          ><select id="palette"></select>
-          <div class="grid" id="colors" style="margin-top: 12px"></div>
-          <label for="custom">رنگ دلخواه (HEX)</label>
-          <div style="display: flex; gap: 8px">
-            <input
-              type="color"
-              id="custom"
-              value="#172b4d"
-              aria-label="رنگ دلخواه"
-            /><button type="button" id="addColor">افزودن</button>
-          </div>
-          <p id="chosen"></p>
-        </section>
-        <section>
-          <h2>۵. مرور و تأیید نهایی</h2>
-          <dl id="summary"></dl>
-          <label class="choice"
-            ><input type="checkbox" id="agree" />اینجانب تمامی اطلاعات و
-            انتخاب‌های درج‌شده در این فرم را بررسی و تأیید می‌کنم و موافقت خود
-            را با آغاز مراحل طراحی فروشگاه اینترنتی بر اساس اطلاعات ارسالی اعلام
-            می‌کنم.</label
+            <small
+              >شماره کارت کامل ثبت می‌شود. CVV2، رمز کارت و تاریخ انقضا را وارد
+              نکنید.</small
+            >
+          </label>
+          <label class="checkline"
+            ><input type="checkbox" id="cardOwnership" /> تأیید می‌کنم این کارت
+            به نام خودم است.</label
           >
         </section>
-        <div class="error" id="error" role="alert"></div>
-        <div class="nav">
-          <button type="button" class="secondary" id="prev">مرحله قبل</button
-          ><button type="button" id="next">ادامه</button>
+
+        <section class="step" data-step="1">
+          <h2>هویت فروشگاه</h2>
+          <label
+            >نام فارسی پیشنهادی فروشگاه
+            <input id="storeFa" maxlength="50" required />
+          </label>
+          <label
+            >نام انگلیسی فروشگاه
+            <input
+              id="storeEn"
+              maxlength="40"
+              dir="ltr"
+              placeholder="YourStore"
+              required
+            />
+            <small>نام انگلیسی را می‌توانی تغییر بدهی.</small>
+          </label>
+          <div class="preview-domain">
+            دامنه پیشنهادی: <strong id="domainPreview">yourstore.ir</strong>
+          </div>
+        </section>
+
+        <section class="step" data-step="2">
+          <h2>دسته‌بندی محصولات</h2>
+          <p class="muted">حداقل یک و حداکثر چهار دسته انتخاب کن.</p>
+          <div id="categories" class="category-grid"></div>
+          <div class="counter">
+            <span id="categoryCount">۰</span> از ۴ دسته انتخاب شده
+          </div>
+        </section>
+
+        <section class="step" data-step="3">
+          <h2>رنگ‌بندی فروشگاه</h2>
+          <p class="muted">
+            یک یا دو رنگ انتخاب کن. نمونه رنگ کنار نام و کد نمایش داده می‌شود.
+          </p>
+          <div id="paletteGroups"></div>
+          <div class="custom-color">
+            <label
+              >کد رنگ دلخواه (اختیاری)
+              <input
+                id="customHex"
+                dir="ltr"
+                placeholder="#123ABC"
+                maxlength="7"
+              />
+            </label>
+            <button type="button" class="secondary" id="addCustomColor">
+              افزودن رنگ دلخواه
+            </button>
+          </div>
+          <div id="selectedColors" class="selected-colors"></div>
+        </section>
+
+        <section class="step" data-step="4">
+          <h2>بازبینی و تأیید نهایی</h2>
+          <div id="review" class="review"></div>
+          <label class="checkline"
+            ><input type="checkbox" id="finalConfirm" /> اطلاعات را بررسی
+            کرده‌ام و صحت آن‌ها را تأیید می‌کنم و با آغاز طراحی فروشگاه بر اساس
+            اطلاعات ارسالی موافقم.</label
+          >
+          <p class="notice">
+            پس از ثبت، اطلاعات اولیه توسط کارشناسان قابل ویرایش نیست. در صورت
+            اشتباه، با پشتیبانی تماس بگیرید.
+          </p>
+        </section>
+
+        <div class="form-error" id="formError" role="alert"></div>
+        <div class="actions">
+          <button type="button" class="secondary" id="backBtn" disabled>
+            مرحله قبل
+          </button>
+          <button type="button" id="nextBtn">مرحله بعد</button>
+          <button type="submit" id="submitBtn" hidden>ثبت نهایی اطلاعات</button>
         </div>
       </form>
-      <section id="done" role="status"></section>
+      <div id="result" class="result" hidden></div>
+      <footer>
+        اطلاعات شما فقط برای فرایند راه‌اندازی فروشگاه استفاده می‌شود.
+      </footer>
     </main>
-    <script src="script.js" defer></script>
+    <iframe
+      name="submitFrame"
+      id="submitFrame"
+      class="hidden-frame"
+      title="ارسال اطلاعات"
+    ></iframe>
+    <script src="script.js"></script>
   </body>
 </html>
