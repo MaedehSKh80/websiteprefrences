@@ -51,7 +51,8 @@ function birth(s) {
   return true;
 }
 
-const ENDPOINT = "PASTE_WEB_APP_EXEC_URL";
+const ENDPOINT =
+  "https://script.google.com/macros/s/AKfycbyMFtFKs-EoCbC_CKQSQ15bPDJQQIhUJ9yuVl8grJRjlVAvfcUPKgS8ZU4Un3YvPyCU/exec";
 
 const $ = (id) => document.getElementById(id),
   cats = [
