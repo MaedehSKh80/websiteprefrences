@@ -1,5 +1,6 @@
 // آدرس Web App منتشرشده از Google Apps Script را اینجا قرار بده.
-const ENDPOINT = "PASTE_YOUR_APPS_SCRIPT_EXEC_URL";
+const ENDPOINT =
+  "https://script.google.com/macros/s/AKfycby2HRch6_WtVEy0LDVbtwAGKxdGC93vr4Fd4u5X3jLMY1v785giNthpiUmg1XxO_ZOh/exec";
 
 const categoriesList = [
   "گجت خانه و آشپزخانه",
