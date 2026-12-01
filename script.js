@@ -28,31 +28,81 @@ function persianParts(d) {
   }).formatToParts(d);
   return ["year", "month", "day"].map((k) => p.find((x) => x.type === k).value);
 }
-function birth(s) {
-  if (!/^\d{4}\/\d{2}\/\d{2}$/.test(s)) return false;
-  let [y, m, d] = s.split("/").map(Number);
+function birth(y, m, d) {
+  y = +y;
+  m = +m;
+  d = +d;
   if (
+    !Number.isInteger(y) ||
+    !Number.isInteger(m) ||
+    !Number.isInteger(d) ||
     y < 1300 ||
     m < 1 ||
     m > 12 ||
-    d < 1 ||
-    d > (m <= 6 ? 31 : 30) ||
-    s > persianParts(new Date()).join("/")
+    d < 1
   )
     return false;
-  if (m === 12 && d === 30) {
-    let found = false;
-    for (let i = 18; i <= 23; i++) {
-      let p = persianParts(new Date(Date.UTC(y + 622, 2, i, 12)));
-      if (p.join("/") === s) found = true;
-    }
-    return found;
+  const max = m <= 6 ? 31 : m <= 11 ? 30 : isLeapJalali(y) ? 30 : 29;
+  if (d > max) return false;
+  const now = persianParts(new Date()).map(Number);
+  return (
+    y < now[0] ||
+    (y === now[0] && (m < now[1] || (m === now[1] && d <= now[2])))
+  );
+}
+function isLeapJalali(y) {
+  const breaks = [
+    -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097,
+    2192, 2262, 2324, 2394, 2456, 3178,
+  ];
+  let jp = breaks[0],
+    jump,
+    leapJ = -14;
+  if (y < jp || y >= breaks[breaks.length - 1]) return false;
+  for (let i = 1; i < breaks.length; i++) {
+    const jm = breaks[i];
+    jump = jm - jp;
+    if (y < jm) break;
+    leapJ += Math.floor(jump / 33) * 8 + Math.floor((jump % 33) / 4);
+    jp = jm;
   }
-  return true;
+  let n = y - jp;
+  leapJ += Math.floor(n / 33) * 8 + Math.floor(((n % 33) + 3) / 4);
+  if (jump % 33 === 4 && jump - n === 4) leapJ++;
+  const greg = y + 621;
+  const march =
+    20 +
+    leapJ -
+    (Math.floor(greg / 4) -
+      Math.floor(((Math.floor(greg / 100) + 1) * 3) / 4) -
+      150);
+  let leap =
+    ((greg + 1) % 4 === 0 && (greg + 1) % 100 !== 0) || (greg + 1) % 400 === 0;
+  let nDays = leap ? 366 : 365;
+  let ord = (m, d) =>
+    m <= 6 ? (m - 1) * 31 + d - 1 : 186 + (m - 7) * 30 + d - 1;
+  return ord(12, 30) - ord(1, 1) + 1 === (isLeapJalali._dummy || 0)
+    ? false
+    : (function () {
+        const next = jalaliToJdn(y + 1, 1, 1) - jalaliToJdn(y, 1, 1);
+        return next === 366;
+      })();
+}
+function jalaliToJdn(jy, jm, jd) {
+  const epbase = jy - (jy >= 0 ? 474 : 473),
+    epyear = 474 + (((epbase % 2820) + 2820) % 2820);
+  return (
+    jd +
+    (jm <= 7 ? (jm - 1) * 31 : (jm - 1) * 30 + 6) +
+    Math.floor((epyear * 682 - 110) / 2816) +
+    (epyear - 1) * 365 +
+    Math.floor(epbase / 2820) * 1029983 +
+    1948320 -
+    1
+  );
 }
 
-const ENDPOINT =
-  "https://script.google.com/macros/s/AKfycbyMFtFKs-EoCbC_CKQSQ15bPDJQQIhUJ9yuVl8grJRjlVAvfcUPKgS8ZU4Un3YvPyCU/exec";
+const ENDPOINT = "PASTE_WEB_APP_EXEC_URL";
 
 const $ = (id) => document.getElementById(id),
   cats = [
@@ -111,7 +161,7 @@ const norm = (s) =>
     .replace(/[۰-۹]/g, (c) => "۰۱۲۳۴۵۶۷۸۹".indexOf(c))
     .replace(/[٠-٩]/g, (c) => "٠١٢٣٤٥٦٧٨٩".indexOf(c));
 const err = (s) => ($("error").textContent = s);
-for (const id of ["mobile", "nid", "card"])
+for (const id of ["mobile", "nid", "card", "birthYear", "birthDay"])
   $(id).addEventListener(
     "input",
     (e) => (e.target.value = norm(e.target.value).replace(/\D/g, "")),
@@ -251,9 +301,25 @@ $("year").oninput = (e) => {
 };
 function payload() {
   let p = {};
-  ["name", "year", "city", "mobile", "nid", "card", "fa", "en", "trap"].forEach(
-    (k) => (p[k] = $(k).value.trim()),
-  );
+  [
+    "name",
+    "birthYear",
+    "birthMonth",
+    "birthDay",
+    "city",
+    "mobile",
+    "nid",
+    "card",
+    "fa",
+    "en",
+    "trap",
+  ].forEach((k) => (p[k] = $(k).value.trim()));
+  p.birth =
+    p.birthYear +
+    "/" +
+    String(p.birthMonth).padStart(2, "0") +
+    "/" +
+    String(p.birthDay).padStart(2, "0");
   return {
     ...p,
     cats: selected,
@@ -274,8 +340,8 @@ function validate() {
   if (step === 0) {
     if (!person(p.name, 100) || !person(p.city, 80))
       return "نام کامل و شهر را وارد کنید.";
-    if (!birth(p.year))
-      return "تاریخ تولد شمسی معتبر را با قالب ۱۳۷۵/۰۵/۲۱ وارد کنید.";
+    if (!birth(p.birthYear, p.birthMonth, p.birthDay))
+      return "تاریخ تولد شمسی معتبر وارد کنید.";
     if (!/^09\d{9}$/.test(p.mobile))
       return "شماره موبایل باید ۱۱ رقم و با 09 شروع شود.";
     if (!national(p.nid)) return "کد ملی معتبر نیست.";
@@ -310,7 +376,12 @@ function show() {
     $("summary").replaceChildren();
     Object.entries({
       "نام کامل": p.name,
-      "تاریخ تولد شمسی": p.year,
+      "تاریخ تولد شمسی":
+        p.birthYear +
+        "/" +
+        String(p.birthMonth).padStart(2, "0") +
+        "/" +
+        String(p.birthDay).padStart(2, "0"),
       شهر: p.city,
       موبایل: p.mobile,
       "کد ملی": p.nid,

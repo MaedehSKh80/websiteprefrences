@@ -197,3 +197,21 @@ button:active {
     background 0.2s,
     border-color 0.2s;
 }
+.birth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 0.65fr;
+  gap: 8px;
+}
+.birth-grid input,
+.birth-grid select {
+  min-width: 0;
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .birth-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .birth-grid input:first-child {
+    grid-column: 1/-1;
+  }
+}
