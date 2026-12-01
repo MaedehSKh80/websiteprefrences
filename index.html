@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ثبت سفارش فروشگاه</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <small>واحد راه‌اندازی فروشگاه اینترنتی</small>
+        <h1>پرونده طراحی فروشگاه شما</h1>
+        <p class="hint">اطلاعات را تکمیل و در مرحله آخر بررسی کنید.</p>
+        <div
+          class="track"
+          role="progressbar"
+          aria-label="پیشرفت"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div class="bar" id="bar"></div>
+        </div>
+        <div class="steps" id="steps"></div>
+      </header>
+      <form id="form" novalidate>
+        <section>
+          <h2>۱. مشخصات مخاطب</h2>
+          <label for="name">نام و نام خانوادگی</label
+          ><input
+            id="name"
+            maxlength="100"
+            required
+            autocomplete="name"
+          /><label for="year">تاریخ تولد شمسی</label
+          ><input
+            id="year"
+            inputmode="numeric"
+            maxlength="10"
+            placeholder="۱۳۷۵/۰۵/۲۱"
+            required
+          /><label for="city">شهر</label
+          ><input id="city" maxlength="80" required /><label for="mobile"
+            >شماره موبایل</label
+          ><input
+            id="mobile"
+            inputmode="tel"
+            maxlength="11"
+            placeholder="09123456789"
+            required
+          /><label for="nid">کد ملی</label
+          ><input id="nid" inputmode="numeric" maxlength="10" required /><label
+            for="card"
+            >شماره کامل کارت بانکی به نام خودتان</label
+          ><input
+            id="card"
+            dir="ltr"
+            inputmode="numeric"
+            maxlength="19"
+            required
+          />
+          <p class="hint">
+            شماره کارت ۱۶ رقمی برای درج در سایت دریافت می‌شود. رمز، CVV2 و تاریخ
+            انقضا را وارد نکنید. اطلاعات فقط در اختیار کارشناسان مجاز قرار
+            می‌گیرد.
+          </p>
+          <label class="choice"
+            ><input type="checkbox" id="owner" />تأیید می‌کنم کارت به نام خودم
+            است و با ثبت و درج شماره کارت در سایت موافقم.</label
+          ><input
+            id="trap"
+            tabindex="-1"
+            autocomplete="off"
+            style="display: none"
+          />
+        </section>
+        <section>
+          <h2>۲. هویت فروشگاه</h2>
+          <label for="fa">نام فارسی فروشگاه</label
+          ><input id="fa" maxlength="80" required /><label for="en"
+            >نام انگلیسی (قابل ویرایش)</label
+          ><input id="en" maxlength="40" dir="ltr" required />
+          <p class="hint">
+            پیشنهاد دامنه: <b id="domain" dir="ltr">—</b> (آزاد بودن دامنه بررسی
+            نشده است.)
+          </p>
+        </section>
+        <section>
+          <h2>۳. دسته‌بندی محصولات</h2>
+          <p class="hint">
+            حداقل ۱ و حداکثر ۴ دسته انتخاب کنید. <b id="catCount"></b>
+          </p>
+          <div class="grid" id="cats"></div>
+        </section>
+        <section>
+          <h2>۴. رنگ‌بندی فروشگاه</h2>
+          <p class="hint">حداقل ۱ و حداکثر ۲ رنگ؛ اولین رنگ، رنگ اصلی است.</p>
+          <label for="palette">طیف رنگی</label
+          ><select id="palette"></select>
+          <div class="grid" id="colors" style="margin-top: 12px"></div>
+          <label for="custom">رنگ دلخواه (HEX)</label>
+          <div style="display: flex; gap: 8px">
+            <input
+              type="color"
+              id="custom"
+              value="#172b4d"
+              aria-label="رنگ دلخواه"
+            /><button type="button" id="addColor">افزودن</button>
+          </div>
+          <p id="chosen"></p>
+        </section>
+        <section>
+          <h2>۵. مرور و تأیید نهایی</h2>
+          <dl id="summary"></dl>
+          <label class="choice"
+            ><input type="checkbox" id="agree" />اینجانب تمامی اطلاعات و
+            انتخاب‌های درج‌شده در این فرم را بررسی و تأیید می‌کنم و موافقت خود
+            را با آغاز مراحل طراحی فروشگاه اینترنتی بر اساس اطلاعات ارسالی اعلام
+            می‌کنم.</label
+          >
+        </section>
+        <div class="error" id="error" role="alert"></div>
+        <div class="nav">
+          <button type="button" class="secondary" id="prev">مرحله قبل</button
+          ><button type="button" id="next">ادامه</button>
+        </div>
+      </form>
+      <section id="done" role="status"></section>
+    </main>
+    <script src="script.js" defer></script>
+  </body>
+</html>
