@@ -3,8 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#172b4d" />
-    <title>فرم اطلاعات فروشگاه اینترنتی</title>
+    <meta name="theme-color" content="#0E0E0E" />
+    <meta
+      name="description"
+      content="فرم راه‌اندازی فروشگاه اینترنتی بهزادایکام | BehzadEcom"
+    />
+    <title>فرم راه‌اندازی فروشگاه | بهزادایکام</title>
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/favicon.png" />
     <link rel="stylesheet" href="style.css" />
     <style>
       .hidden-frame {
@@ -16,22 +22,40 @@
     </style>
   </head>
   <body>
+    <div class="page-bg"></div>
+
     <main class="shell">
       <header class="hero">
-        <div class="brand-mark">B</div>
-        <p class="eyebrow">فرم راه‌اندازی فروشگاه اینترنتی</p>
-        <h1>اطلاعات فروشگاهت رو ثبت کن</h1>
-        <p class="muted">
-          فرم را مرحله‌به‌مرحله تکمیل کن. اطلاعات پس از ثبت برای تیم اجرایی
-          ارسال می‌شود.
-        </p>
-        <div class="progress"><span id="progressBar"></span></div>
-        <div class="step-caption" id="stepCaption">مرحله ۱ از ۵</div>
+        <div class="hero-top">
+          <div class="brand-wrap">
+            <img
+              class="brand-logo"
+              src="assets/behzadecom-logo.webp"
+              alt="لوگو بهزادایکام"
+            />
+            <div class="brand-copy">
+              <p class="eyebrow">BehzadEcom | بهزادایکام</p>
+              <h1>فرم راه‌اندازی فروشگاه اینترنتی</h1>
+              <p class="hero-text">
+                اطلاعات فروشگاهت را مرحله‌به‌مرحله ثبت کن تا برای تیم اجرایی،
+                طراحی سایت و پشتیبانی ارسال شود.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress"><span id="progressBar"></span></div>
+          <div class="step-caption" id="stepCaption">مرحله ۱ از ۵</div>
+        </div>
       </header>
 
       <form id="customerForm" novalidate>
         <section class="step active" data-step="0">
-          <h2>اطلاعات فردی</h2>
+          <div class="section-head">
+            <span class="section-badge">مرحله ۱</span>
+            <h2>اطلاعات فردی</h2>
+          </div>
           <div class="grid two">
             <label
               >نام و نام خانوادگی
@@ -69,6 +93,7 @@
               />
             </label>
           </div>
+
           <div class="birth-wrap">
             <div class="field-title">تاریخ تولد شمسی</div>
             <div class="grid three">
@@ -112,6 +137,7 @@
               </label>
             </div>
           </div>
+
           <label
             >شماره کارت بانکی ۱۶ رقمی به نام خودتان
             <input
@@ -124,8 +150,8 @@
               required
             />
             <small
-              >شماره کارت کامل ثبت می‌شود. CVV2، رمز کارت و تاریخ انقضا را وارد
-              نکنید.</small
+              >شماره کارت کامل ثبت می‌شود. لطفاً فقط شماره کارت را وارد کن و از
+              وارد کردن CVV2، رمز یا تاریخ انقضا خودداری کن.</small
             >
           </label>
           <label class="checkline"
@@ -135,7 +161,10 @@
         </section>
 
         <section class="step" data-step="1">
-          <h2>هویت فروشگاه</h2>
+          <div class="section-head">
+            <span class="section-badge">مرحله ۲</span>
+            <h2>هویت فروشگاه</h2>
+          </div>
           <label
             >نام فارسی پیشنهادی فروشگاه
             <input id="storeFa" maxlength="50" required />
@@ -157,7 +186,10 @@
         </section>
 
         <section class="step" data-step="2">
-          <h2>دسته‌بندی محصولات</h2>
+          <div class="section-head">
+            <span class="section-badge">مرحله ۳</span>
+            <h2>دسته‌بندی محصولات</h2>
+          </div>
           <p class="muted">حداقل یک و حداکثر چهار دسته انتخاب کن.</p>
           <div id="categories" class="category-grid"></div>
           <div class="counter">
@@ -166,7 +198,10 @@
         </section>
 
         <section class="step" data-step="3">
-          <h2>رنگ‌بندی فروشگاه</h2>
+          <div class="section-head">
+            <span class="section-badge">مرحله ۴</span>
+            <h2>رنگ‌بندی فروشگاه</h2>
+          </div>
           <p class="muted">
             یک یا دو رنگ انتخاب کن. نمونه رنگ کنار نام و کد نمایش داده می‌شود.
           </p>
@@ -189,7 +224,10 @@
         </section>
 
         <section class="step" data-step="4">
-          <h2>بازبینی و تأیید نهایی</h2>
+          <div class="section-head">
+            <span class="section-badge">مرحله ۵</span>
+            <h2>بازبینی و تأیید نهایی</h2>
+          </div>
           <div id="review" class="review"></div>
           <label class="checkline"
             ><input type="checkbox" id="finalConfirm" /> اطلاعات را بررسی
@@ -197,12 +235,13 @@
             اطلاعات ارسالی موافقم.</label
           >
           <p class="notice">
-            پس از ثبت، اطلاعات اولیه توسط کارشناسان قابل ویرایش نیست. در صورت
-            اشتباه، با پشتیبانی تماس بگیرید.
+            پس از ثبت، اطلاعات اولیه توسط کارشناسان قابل ویرایش نیست. اگر
+            اشتباهی وجود داشت، از طریق تلگرام با پشتیبانی در ارتباط باش.
           </p>
         </section>
 
         <div class="form-error" id="formError" role="alert"></div>
+
         <div class="actions">
           <button type="button" class="secondary" id="backBtn" disabled>
             مرحله قبل
@@ -211,11 +250,20 @@
           <button type="submit" id="submitBtn" hidden>ثبت نهایی اطلاعات</button>
         </div>
       </form>
+
       <div id="result" class="result" hidden></div>
-      <footer>
-        اطلاعات شما فقط برای فرایند راه‌اندازی فروشگاه استفاده می‌شود.
+
+      <footer class="site-footer">
+        <div>
+          <strong>بهزادایکام | BehzadEcom</strong>
+          <span>سامانه ثبت اطلاعات فروشگاه اینترنتی</span>
+        </div>
+        <a href="https://t.me/bezadecom_vip" target="_blank" rel="noopener"
+          >پشتیبانی تلگرام: @bezadecom_vip</a
+        >
       </footer>
     </main>
+
     <iframe
       name="submitFrame"
       id="submitFrame"
