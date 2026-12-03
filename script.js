@@ -150,6 +150,7 @@ const faDigits = (s) =>
 const toFa = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
 let currentStep = 0,
   selectedColors = [];
+let pendingSubmission = null;
 const steps = [...document.querySelectorAll(".step")];
 
 function buildCategories() {
@@ -388,30 +389,110 @@ $("addCustomColor").addEventListener("click", () => {
   showError("");
 });
 function submitThroughFrame(data) {
-  const frame = $("submitFrame");
+  const requestId = data.payload.clientToken;
+  let completed = false;
+  let timerId = null;
+
+  const finish = (result) => {
+    if (completed) return;
+    completed = true;
+    window.removeEventListener("message", onMessage);
+    if (timerId) window.clearTimeout(timerId);
+
+    if (!result || !result.ok) {
+      showError(
+        (result && result.message) || "ثبت انجام نشد. لطفاً دوباره تلاش کن.",
+      );
+      if (!result || result.retryable !== true) pendingSubmission = null;
+      $("submitBtn").disabled = false;
+      $("submitBtn").textContent = "ثبت نهایی اطلاعات";
+      return;
+    }
+
+    pendingSubmission = null;
+    $("customerForm").hidden = true;
+    $("result").hidden = false;
+
+    if (result.alreadySubmitted) {
+      $("result").innerHTML = `<h2>اطلاعات قبلاً ثبت شده است</h2>
+         <p>درخواست شما قبلاً با موفقیت دریافت شده و ثبت مجدد انجام نشد.</p>
+         <p>شناسه پیگیری:</p><h2 dir="ltr">${escapeHtml(result.orderId || "")}</h2>
+         <p>این شناسه را برای پیگیری نزد خود نگه دارید.</p>`;
+    } else if (result.duplicate) {
+      $("result").innerHTML = `<h2>اطلاعات شما دریافت شد</h2>
+         <p>این شماره موبایل یا کد ملی قبلاً در سامانه ثبت شده است.</p>
+         <p>درخواست شما در بخش «ثبت تکراری» برای بررسی پشتیبانی ذخیره شد.</p>
+         <p>شناسه پیگیری:</p><h2 dir="ltr">${escapeHtml(result.orderId || "")}</h2>
+         <p>پشتیبانی برای بررسی سوابق با شما هماهنگ خواهد کرد.</p>`;
+    } else {
+      $("result").innerHTML = `<h2>ثبت اطلاعات با موفقیت انجام شد</h2>
+         <p>اطلاعات شما در سامانه ثبت و برای تیم اجرایی ارسال شد.</p>
+         <p>شناسه پیگیری شما:</p><h2 dir="ltr">${escapeHtml(result.orderId || "")}</h2>
+         <p>این شناسه را تا پایان فرایند راه‌اندازی فروشگاه نگه دارید.</p>`;
+    }
+  };
+
+  // Listener must be registered BEFORE submitting the form.
+  // Google Apps Script may redirect the iframe internally, so correlate
+  // the response with a one-time requestId rather than checking event.source.
+  const onMessage = (event) => {
+    const message = event.data;
+    if (!message || message.type !== "SHOP_FORM_RESULT") return;
+    if (message.requestId !== requestId) return;
+    finish(message.result);
+  };
+
+  window.addEventListener("message", onMessage);
+
+  timerId = window.setTimeout(() => {
+    finish({
+      ok: false,
+      retryable: true,
+      message:
+        "پاسخی از سرور دریافت نشد. اطلاعات احتمالاً به سرور رسیده است؛ دوباره روی ثبت بزنید تا همان درخواست با همان شناسه پیگیری شود. اگر مشکل ادامه داشت، انتشار Web App و بخش Executions را بررسی کنید.",
+    });
+  }, 45000);
+
   const form = document.createElement("form");
   form.method = "POST";
   form.action = ENDPOINT;
   form.target = "submitFrame";
   form.style.display = "none";
+
   const input = document.createElement("input");
+  input.type = "hidden";
   input.name = "payload";
   input.value = JSON.stringify(data);
   form.appendChild(input);
+
   document.body.appendChild(form);
   form.submit();
   form.remove();
 }
-$("customerForm").addEventListener("submit", async (e) => {
+
+$("customerForm").addEventListener("submit", (e) => {
   e.preventDefault();
+
   if (!validateStep()) return;
-  if (!$("finalConfirm").checked) return showError("تأیید نهایی را فعال کن.");
+  if (!$("finalConfirm").checked) {
+    showError("تأیید نهایی را فعال کن.");
+    return;
+  }
+
   if (
     !ENDPOINT.startsWith("https://script.google.com/macros/s/") ||
     !ENDPOINT.endsWith("/exec")
-  )
-    return showError("آدرس Web App در script.js تنظیم نشده است.");
-  const payload = {
+  ) {
+    showError("آدرس Web App در script.js تنظیم نشده است.");
+    return;
+  }
+
+  const makeRequestId = () =>
+    window.crypto && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+
+  const payloadWithoutToken = {
     fullName: $("fullName").value.trim(),
     city: $("city").value.trim(),
     mobile: digits("mobile"),
@@ -420,7 +501,7 @@ $("customerForm").addEventListener("submit", async (e) => {
     birthMonth: Number($("birthMonth").value),
     birthDay: digits("birthDay"),
     cardNumber: digits("cardNumber"),
-    cardOwnership: true,
+    cardOwnership: $("cardOwnership").checked,
     storeFa: $("storeFa").value.trim(),
     storeEn: $("storeEn").value.trim(),
     categories: [...$("categories").querySelectorAll("input:checked")].map(
@@ -428,39 +509,28 @@ $("customerForm").addEventListener("submit", async (e) => {
     ),
     colors: selectedColors,
     confirmed: true,
-    clientToken: crypto.randomUUID(),
   };
+
+  // If a response timed out, retry the identical payload with the same token.
+  // If the user changes any field, issue a fresh token for the changed request.
+  const fingerprint = JSON.stringify(payloadWithoutToken);
+  if (!pendingSubmission || pendingSubmission.fingerprint !== fingerprint) {
+    pendingSubmission = {
+      fingerprint,
+      payload: { ...payloadWithoutToken, clientToken: makeRequestId() },
+    };
+  }
+
   $("submitBtn").disabled = true;
   $("submitBtn").textContent = "در حال ثبت...";
-  try {
-    submitThroughFrame({ action: "submitCustomer", payload });
-    window.addEventListener("message", function handler(event) {
-      if (
-        event.source !== $("submitFrame").contentWindow ||
-        !event.data ||
-        event.data.type !== "SHOP_FORM_RESULT"
-      )
-        return;
-      window.removeEventListener("message", handler);
-      const data = event.data.result;
-      if (!data.ok) {
-        showError(data.message || "ثبت انجام نشد.");
-        $("submitBtn").disabled = false;
-        $("submitBtn").textContent = "ثبت نهایی اطلاعات";
-        return;
-      }
-      $("customerForm").hidden = true;
-      $("result").hidden = false;
-      $("result").innerHTML = data.duplicate
-        ? `<h2>درخواست تکراری ثبت شد</h2><p>این اطلاعات قبلاً ثبت شده است. درخواست جدید برای پیگیری پشتیبانی به بخش تکراری‌ها ارسال شد.</p>`
-        : `<h2>اطلاعات با موفقیت ثبت شد</h2><p>شناسه سفارش شما:</p><h2 dir="ltr">${escapeHtml(data.orderId)}</h2><p>این شناسه را نزد خود نگه دارید.</p>`;
-    });
-  } catch (err) {
-    showError(err.message || "ارتباط با سرور برقرار نشد.");
-    $("submitBtn").disabled = false;
-    $("submitBtn").textContent = "ثبت نهایی اطلاعات";
-  }
+  showError("");
+
+  submitThroughFrame({
+    action: "submitCustomer",
+    payload: pendingSubmission.payload,
+  });
 });
+
 buildCategories();
 buildPalettes();
 updateView();
