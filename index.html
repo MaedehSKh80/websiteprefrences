@@ -42,6 +42,33 @@
               </p>
             </div>
           </div>
+
+          <a
+            class="support-card"
+            href="https://t.me/bezadecom_vip"
+            target="_blank"
+            rel="noopener"
+          >
+            <span class="support-label">پشتیبانی</span>
+            <strong>در تلگرام پیام بده</strong>
+            <span class="support-id">@bezadecom_vip</span>
+            <span class="support-link">ارتباط مستقیم با پشتیبانی</span>
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="meta-item">
+            <span class="meta-title">نام شرکت</span>
+            <span class="meta-value">بهزادایکام</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-title">برند انگلیسی</span>
+            <span class="meta-value" dir="ltr">BehzadEcom</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-title">فرآیند</span>
+            <span class="meta-value">ثبت اطلاعات، طراحی و بررسی</span>
+          </div>
         </div>
 
         <div class="progress-wrap">
@@ -49,6 +76,21 @@
           <div class="step-caption" id="stepCaption">مرحله ۱ از ۵</div>
         </div>
       </header>
+
+      <section class="intro-strip">
+        <div class="intro-item">
+          <strong>فرم چندمرحله‌ای</strong>
+          <span>اطلاعات کامل را بدون شلوغی ثبت کن</span>
+        </div>
+        <div class="intro-item">
+          <strong>ثبت مستقیم</strong>
+          <span>اطلاعات به‌صورت مستقیم در سامانه ذخیره می‌شود</span>
+        </div>
+        <div class="intro-item">
+          <strong>پشتیبانی سریع</strong>
+          <span>در هر مرحله از طریق تلگرام با ما در ارتباط باش</span>
+        </div>
+      </section>
 
       <form id="customerForm" novalidate>
         <section class="step active" data-step="0">
@@ -190,7 +232,21 @@
             <span class="section-badge">مرحله ۳</span>
             <h2>دسته‌بندی محصولات</h2>
           </div>
-          <p class="muted">حداقل یک و حداکثر چهار دسته انتخاب کن.</p>
+          <p class="muted">
+            حداقل یک و حداکثر چهار دسته انتخاب کن؛ یا انتخاب را به طراح بسپار.
+          </p>
+          <div class="designer-choice-wrap">
+            <label class="designer-choice">
+              <input type="checkbox" id="categoriesDesignerChoice" />
+              <span class="designer-choice-mark" aria-hidden="true"></span>
+              <span
+                ><strong>به سلیقه طراح انتخاب شود</strong
+                ><small
+                  >انتخاب دسته‌بندی‌های مناسب بر عهده طراح خواهد بود.</small
+                ></span
+              >
+            </label>
+          </div>
           <div id="categories" class="category-grid"></div>
           <div class="counter">
             <span id="categoryCount">۰</span> از ۴ دسته انتخاب شده
@@ -203,8 +259,22 @@
             <h2>رنگ‌بندی فروشگاه</h2>
           </div>
           <p class="muted">
-            یک یا دو رنگ انتخاب کن. نمونه رنگ کنار نام و کد نمایش داده می‌شود.
+            یک یا دو رنگ انتخاب کن. نمونه رنگ کنار نام و کد نمایش داده می‌شود؛
+            یا انتخاب رنگ را به طراح بسپار.
           </p>
+          <div class="designer-choice-wrap">
+            <label class="designer-choice">
+              <input type="checkbox" id="colorsDesignerChoice" />
+              <span class="designer-choice-mark" aria-hidden="true"></span>
+              <span
+                ><strong>به سلیقه طراح انتخاب شود</strong
+                ><small
+                  >ترکیب رنگ متناسب با حوزه فروشگاه توسط طراح تعیین
+                  می‌شود.</small
+                ></span
+              >
+            </label>
+          </div>
           <div id="paletteGroups"></div>
           <div class="custom-color">
             <label
