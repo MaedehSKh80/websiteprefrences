@@ -10,7 +10,6 @@ const categoriesList = [
   "گجت هوشمند",
   "گجت دیجیتال",
   "گجت فصلی",
-  "اکسسوری و زیورآلات",
   "گجت کودک و نوزاد",
   "ابزار و تجهیزات",
   "لوازم جانبی موبایل",
@@ -154,53 +153,101 @@ let pendingSubmission = null;
 const steps = [...document.querySelectorAll(".step")];
 
 function buildCategories() {
-  $("categories").innerHTML = categoriesList
-    .map(
-      (c, i) =>
-        `<label class="category"><input type="checkbox" value="${c}"><span>${c}</span></label>`,
-    )
-    .join("");
+  $(
+  "categories"
+  ).innerHTML = `
+    <details class="choice-accordion category-accordion">
+      <summary class="choice-accordion-head"><span>مشاهده دسته‌بندی‌ها</span><small>برای باز کردن فهرست کلیک کن</small></summary>
+      <div class="category-options">
+        ${categoriesList.map(c => `<label class="category"><input type="checkbox" value="${c}"><span>${c}</span></label>`).join("")}
+      </div>
+    </details>`;
+
   $("categories").addEventListener("change", (e) => {
-    const checked = [...$("categories").querySelectorAll("input:checked")];
+    if (!e.target.matches('input[type="checkbox"]')) return;
+    if ($("categoriesDesignerChoice").checked) { e.target.checked = false; return; }
+    const checked = [...$("categories").querySelectorAll('.category-options input:checked')];
     if (checked.length > 4) {
       e.target.checked = false;
       showError("حداکثر چهار دسته‌بندی می‌توانی انتخاب کنی.");
     }
     $("categoryCount").textContent = toFa(
-      $("categories").querySelectorAll("input:checked").length,
+      $("categories").querySelectorAll('.category-options input:checked').length,
     );
+  });
+
+  $("categoriesDesignerChoice").addEventListener("change", (e) => {
+    const controls = $("categories").querySelectorAll("input[type=checkbox]");
+    controls.forEach((input) => {
+      input.checked = false;
+      input.disabled = e.target.checked;
+    });
+    $("categoryCount").textContent = e.target.checked ? "انتخاب طراح" : "۰";
+    if (e.target.checked) $("categories").querySelector("details")?.removeAttribute("open");
+    $("categoryManual").hidden = e.target.checked;
+    $("categoryManual").inert = e.target.checked;
+    showError("");
   });
 }
 function buildPalettes() {
   $("paletteGroups").innerHTML = Object.entries(palettes)
     .map(
       ([group, items]) =>
-        `<div class="palette-group"><div class="palette-head">${group}</div><div class="swatches">${items
-          .map((item) => {
-            const [name, hex] = item.split("|");
-            return `<label class="swatch"><input type="checkbox" data-name="${name}" value="${hex}"><span class="chip" style="background:${hex}"></span><span>${name}<br><b dir="ltr">${hex}</b></span></label>`;
-          })
-          .join("")}</div></div>`,
+        `<details class="palette-group">
+          <summary class="palette-head"><span>${group}</span><small>${items.length} رنگ</small></summary>
+          <div class="swatches">${items
+            .map((item) => {
+              const [name, hex] = item.split("|");
+              return `<label class="swatch"><input type="checkbox" data-name="${name}" value="${hex}"><span class="chip" style="background:${hex}"></span><span>${name}<br><b dir="ltr">${hex}</b></span></label>`;
+            })
+            .join("")}</div>
+        </details>`,
     )
     .join("");
+
   $("paletteGroups").addEventListener("change", (e) => {
-    if (!e.target.matches("input[type=checkbox]")) return;
-    const checked = [...$("paletteGroups").querySelectorAll("input:checked")];
-    if (checked.length > 2) {
-      e.target.checked = false;
-      showError("حداکثر دو رنگ می‌توانی انتخاب کنی.");
-    }
-    selectedColors = [
-      ...$("paletteGroups").querySelectorAll("input:checked"),
-    ].map((x) => ({ name: x.dataset.name, hex: x.value }));
+    if (!e.target.matches('input[type="checkbox"]')) return;
+    if ($("colorsDesignerChoice").checked) { e.target.checked = false; return; }
+    const hex = e.target.value;
+    if (e.target.checked) {
+      if (selectedColors.some(c => c.hex === hex)) { e.target.checked = false; return; }
+      if (selectedColors.length >= 2) { e.target.checked = false; showError("حداکثر دو رنگ می‌توانی انتخاب کنی."); return; }
+      selectedColors.push({name: e.target.dataset.name, hex});
+    } else { selectedColors = selectedColors.filter(c => c.hex !== hex); }
     renderSelected();
+    showError("");
+  });
+
+  // Keep the color list compact: only one spectrum open at a time.
+  $("paletteGroups").querySelectorAll("details").forEach(d => {
+    d.open = false;
+    d.addEventListener("toggle", () => {
+      if (d.open) $("paletteGroups").querySelectorAll("details[open]").forEach(other => { if (other !== d) other.open = false; });
+    });
+  });
+
+  $("colorsDesignerChoice").addEventListener("change", (e) => {
+    const disabled = e.target.checked;
+    $("paletteGroups").querySelectorAll("input[type=checkbox]").forEach((input) => {
+      input.checked = false;
+      input.disabled = disabled;
+    });
+    $("colorManual").hidden = disabled;
+    $("colorManual").inert = disabled;
+    $("customHex").value = "";
+    $("customHex").disabled = disabled;
+    $("addCustomColor").disabled = disabled;
+    selectedColors = disabled ? [{ name: "به سلیقه طراح انتخاب شود", hex: "", designerChoice: true }] : [];
+    if (disabled) $("paletteGroups").querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open"));
+    renderSelected();
+    showError("");
   });
 }
 function renderSelected() {
   $("selectedColors").innerHTML = selectedColors
-    .map(
-      (c) =>
-        `<span class="selected-pill"><i class="chip" style="display:inline-block;vertical-align:middle;background:${c.hex}"></i> ${c.name} (${c.hex})</span>`,
+    .map((c) => c.hex
+      ? `<span class="selected-pill"><i class="chip" style="display:inline-block;vertical-align:middle;background:${c.hex}"></i> ${c.name} (${c.hex})</span>`
+      : `<span class="selected-pill designer-selected-pill">${c.name}</span>`
     )
     .join("");
 }
@@ -278,19 +325,23 @@ function validateStep() {
   }
   if (
     currentStep === 2 &&
-    $("categories").querySelectorAll("input:checked").length < 1
+    !$("categoriesDesignerChoice").checked &&
+    $("categories").querySelectorAll(".category-options input:checked").length < 1
   )
-    return (showError("حداقل یک دسته‌بندی انتخاب کن."), false);
+    return (showError("حداقل یک دسته‌بندی انتخاب کن یا انتخاب را به طراح بسپار."), false);
   if (currentStep === 3 && selectedColors.length < 1)
-    return (showError("حداقل یک رنگ انتخاب کن."), false);
+    return (showError("حداقل یک رنگ انتخاب کن یا انتخاب را به طراح بسپار."), false);
   return true;
 }
 function renderReview() {
-  const cats = [...$("categories").querySelectorAll("input:checked")].map(
-    (x) => x.value,
-  );
+  const cats = $("categoriesDesignerChoice").checked
+    ? ["به سلیقه طراح انتخاب شود"]
+    : [...$("categories").querySelectorAll(".category-options input:checked")].map((x) => x.value);
+  const colorSummary = $("colorsDesignerChoice").checked
+    ? "به سلیقه طراح انتخاب شود"
+    : selectedColors.map((c) => c.name + (c.hex ? " " + c.hex : "")).join("، ");
   $("review").innerHTML =
-    `<b>نام:</b> ${escapeHtml($("fullName").value)}<br><b>شهر:</b> ${escapeHtml($("city").value)}<br><b>موبایل:</b> ${escapeHtml(digits("mobile"))}<br><b>تاریخ تولد:</b> ${digits("birthYear")}/${$("birthMonth").value}/${digits("birthDay")}<br><b>نام فروشگاه:</b> ${escapeHtml($("storeFa").value)} / ${escapeHtml($("storeEn").value)}<br><b>دسته‌بندی:</b> ${cats.join("، ")}<br><b>رنگ‌ها:</b> ${selectedColors.map((c) => c.name + " " + c.hex).join("، ")}<br><b>شماره کارت:</b> ${escapeHtml(digits("cardNumber"))}`;
+    `<b>نام:</b> ${escapeHtml($("fullName").value)}<br><b>شهر:</b> ${escapeHtml($("city").value)}<br><b>موبایل:</b> ${escapeHtml(digits("mobile"))}<br><b>تاریخ تولد:</b> ${digits("birthYear")}/${$("birthMonth").value}/${digits("birthDay")}<br><b>نام فروشگاه:</b> ${escapeHtml($("storeFa").value)} / ${escapeHtml($("storeEn").value)}<br><b>دسته‌بندی:</b> ${cats.join("، ")}<br><b>رنگ‌ها:</b> ${escapeHtml(colorSummary)}<br><b>شماره کارت:</b> ${escapeHtml(digits("cardNumber"))}`;
 }
 function escapeHtml(s) {
   return String(s).replace(
@@ -376,6 +427,7 @@ $("storeEn").addEventListener("input", () => {
     ($("storeEn").value || "yourstore").toLowerCase() + ".ir";
 });
 $("addCustomColor").addEventListener("click", () => {
+  if ($("colorsDesignerChoice").checked) return;
   const hex = $("customHex").value.trim().toUpperCase();
   if (!/^#[0-9A-F]{6}$/.test(hex))
     return showError("کد رنگ باید مانند #172B4D باشد.");
@@ -504,10 +556,12 @@ $("customerForm").addEventListener("submit", (e) => {
     cardOwnership: $("cardOwnership").checked,
     storeFa: $("storeFa").value.trim(),
     storeEn: $("storeEn").value.trim(),
-    categories: [...$("categories").querySelectorAll("input:checked")].map(
-      (x) => x.value,
-    ),
-    colors: selectedColors,
+    categories: $("categoriesDesignerChoice").checked
+      ? ["به سلیقه طراح انتخاب شود"]
+      : [...$("categories").querySelectorAll("input:checked")].map(x => x.value),
+    colors: $("colorsDesignerChoice").checked
+      ? [{name: "به سلیقه طراح انتخاب شود", hex: "", designerChoice: true}]
+      : selectedColors,
     confirmed: true,
   };
 
@@ -533,4 +587,7 @@ $("customerForm").addEventListener("submit", (e) => {
 
 buildCategories();
 buildPalettes();
+for (const id of ["categoriesDesignerChoice", "colorsDesignerChoice"]) {
+  if ($(id).checked) $(id).dispatchEvent(new Event("change"));
+}
 updateView();

@@ -11,7 +11,7 @@
     <title>فرم راه‌اندازی فروشگاه | بهزادایکام</title>
     <link rel="icon" type="image/png" href="assets/favicon.png" />
     <link rel="apple-touch-icon" href="assets/favicon.png" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=20261208" />
     <style>
       .hidden-frame {
         display: none;
@@ -205,9 +205,11 @@
               >
             </label>
           </div>
-          <div id="categories" class="category-grid"></div>
-          <div class="counter">
-            <span id="categoryCount">۰</span> از ۴ دسته انتخاب شده
+          <div id="categoryManual">
+            <div id="categories" class="category-grid"></div>
+            <div class="counter">
+              <span id="categoryCount">۰</span> از ۴ دسته انتخاب شده
+            </div>
           </div>
         </section>
 
@@ -233,20 +235,22 @@
               >
             </label>
           </div>
-          <div id="paletteGroups"></div>
-          <div class="custom-color">
-            <label
-              >کد رنگ دلخواه (اختیاری)
-              <input
-                id="customHex"
-                dir="ltr"
-                placeholder="#123ABC"
-                maxlength="7"
-              />
-            </label>
-            <button type="button" class="secondary" id="addCustomColor">
-              افزودن رنگ دلخواه
-            </button>
+          <div id="colorManual">
+            <div id="paletteGroups"></div>
+            <div class="custom-color">
+              <label
+                >کد رنگ دلخواه (اختیاری)
+                <input
+                  id="customHex"
+                  dir="ltr"
+                  placeholder="#123ABC"
+                  maxlength="7"
+                />
+              </label>
+              <button type="button" class="secondary" id="addCustomColor">
+                افزودن رنگ دلخواه
+              </button>
+            </div>
           </div>
           <div id="selectedColors" class="selected-colors"></div>
         </section>
@@ -298,6 +302,6 @@
       class="hidden-frame"
       title="ارسال اطلاعات"
     ></iframe>
-    <script src="script.js"></script>
+    <script src="script.js?v=20261208"></script>
   </body>
 </html>

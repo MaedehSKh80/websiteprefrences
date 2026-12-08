@@ -795,3 +795,37 @@ button:disabled {
   background: #f4f4f4;
   cursor: not-allowed;
 }
+
+/* Compact selection: preserve native details closed state. */
+#categoryManual[hidden],
+#colorManual[hidden],
+[hidden] {
+  display: none !important;
+}
+#categories {
+  display: block;
+}
+.choice-accordion:not([open]) > .category-options,
+.palette-group:not([open]) > .swatches {
+  display: none !important;
+}
+.choice-accordion[open] > .category-options {
+  display: grid;
+}
+.palette-group[open] > .swatches {
+  display: flex;
+}
+.designer-choice:has(input:checked) {
+  border-color: var(--brand-deep);
+  background: var(--brand-soft);
+}
+.choice-accordion-head:focus-visible,
+.palette-head:focus-visible {
+  outline: 2px solid var(--brand-deep);
+  outline-offset: -3px;
+}
+@media (max-width: 700px) {
+  .category-options {
+    grid-template-columns: 1fr;
+  }
+}
