@@ -11,7 +11,7 @@
     <title>فرم راه‌اندازی فروشگاه | بهزادایکام</title>
     <link rel="icon" type="image/png" href="assets/favicon.png" />
     <link rel="apple-touch-icon" href="assets/favicon.png" />
-    <link rel="stylesheet" href="style.css?v=20261208" />
+    <link rel="stylesheet" href="style.css?v=20261214-final" />
     <style>
       .hidden-frame {
         display: none;
@@ -50,11 +50,35 @@
         </div>
       </header>
 
+      <div id="editModeNotice" class="edit-mode-notice" hidden>
+        <strong>در حال اصلاح اطلاعات سفارش</strong>
+        <p>
+          این تنها فرصت اصلاح اطلاعات شماست. پس از ثبت اصلاحیه، امکان ویرایش
+          مجدد از طریق فرم وجود نخواهد داشت.
+        </p>
+      </div>
+
       <form id="customerForm" novalidate>
         <section class="step active" data-step="0">
           <div class="section-head">
             <span class="section-badge">مرحله ۱</span>
             <h2>اطلاعات فردی</h2>
+          </div>
+          <div id="editPolicyNotice" class="policy-notice">
+            <div class="policy-icon" aria-hidden="true">!</div>
+            <div class="policy-copy">
+              <strong>مهلت اصلاح اطلاعات</strong>
+              <p>
+                با تکمیل و ثبت این فرم، فقط یک مرتبه و حداکثر تا ۲۴ ساعت پس از
+                ثبت اولیه، امکان اصلاح اطلاعات خود را خواهید داشت.
+              </p>
+              <label class="checkline policy-check">
+                <input type="checkbox" id="editPolicyAccepted" />
+                <span
+                  >شرایط و مهلت اصلاح اطلاعات را مطالعه کردم و می‌پذیرم.</span
+                >
+              </label>
+            </div>
           </div>
           <div class="grid two">
             <label
@@ -183,6 +207,13 @@
           <div class="preview-domain">
             دامنه پیشنهادی: <strong id="domainPreview">yourstore.ir</strong>
           </div>
+          <p class="domain-consent-hint">
+            برای ادامه، لازم است مجوز مربوط به تغییر احتمالی نام دامنه را تأیید
+            کنی.
+          </p>
+          <div id="domainConsentStatus" class="consent-status" hidden>
+            مجوز تغییر احتمالی دامنه تأیید شده است.
+          </div>
         </section>
 
         <section class="step" data-step="2">
@@ -267,8 +298,9 @@
             اطلاعات ارسالی موافقم.</label
           >
           <p class="notice">
-            پس از ثبت، اطلاعات اولیه توسط کارشناسان قابل ویرایش نیست. اگر
-            اشتباهی وجود داشت، از طریق تلگرام با پشتیبانی در ارتباط باش.
+            پس از ثبت اولیه، فقط یک مرتبه و حداکثر تا ۲۴ ساعت فرصت اصلاح اطلاعات
+            خواهی داشت. بعد از استفاده از این فرصت یا پایان مهلت، اصلاحات از
+            طریق پشتیبانی VIP پیگیری می‌شود.
           </p>
         </section>
 
@@ -290,11 +322,62 @@
           <strong>بهزادایکام | BehzadEcom</strong>
           <span>سامانه ثبت اطلاعات فروشگاه اینترنتی</span>
         </div>
-        <a href="https://t.me/bezadecom_vip" target="_blank" rel="noopener"
-          >پشتیبانی تلگرام: @bezadecom_vip</a
-        >
       </footer>
     </main>
+
+    <dialog
+      id="domainConsentDialog"
+      class="consent-dialog"
+      aria-labelledby="domainConsentTitle"
+    >
+      <div class="dialog-mark" aria-hidden="true">!</div>
+      <h2 id="domainConsentTitle">تأیید مجوز تغییر احتمالی دامنه</h2>
+      <p>
+        در صورتی که دامنه انتخابی شما در دسترس نبود و امکان تهیه آن وجود نداشت،
+        پشتیبان شما مجاز است یک حرف یا عدد به دامنه پیشنهادی شما اضافه کند.
+      </p>
+      <div class="domain-example">
+        <span>نام انتخابی</span><strong dir="ltr">avashop.ir</strong>
+        <span class="example-arrow" aria-hidden="true">←</span>
+        <span>نمونه نام جایگزین</span><strong dir="ltr">avaashop.ir</strong>
+      </div>
+      <p class="dialog-note">
+        تصمیم درباره حرف یا عدد اضافه‌شده با پشتیبان خواهد بود.
+      </p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="domainConsentCancel">
+          فعلاً تأیید نمی‌کنم
+        </button>
+        <button type="button" id="domainConsentAccept">تأیید می‌کنم</button>
+      </div>
+    </dialog>
+
+    <dialog
+      id="editBlockedDialog"
+      class="consent-dialog support-dialog"
+      aria-labelledby="editBlockedTitle"
+    >
+      <div class="dialog-mark" aria-hidden="true">!</div>
+      <h2 id="editBlockedTitle">امکان اصلاح از طریق فرم وجود ندارد</h2>
+      <p id="editBlockedMessage">
+        مهلت ۲۴ ساعته به پایان رسیده یا از فرصت یک‌باره اصلاح استفاده کرده‌اید.
+      </p>
+      <p>
+        برای اطلاع از هزینه و شرایط اصلاحیه با پشتیبانی VIP در ارتباط باشید.
+      </p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="editBlockedClose">
+          بستن
+        </button>
+        <a
+          class="button-link"
+          href="https://t.me/bezadecom_vip"
+          target="_blank"
+          rel="noopener"
+          >پیام به پشتیبانی VIP</a
+        >
+      </div>
+    </dialog>
 
     <iframe
       name="submitFrame"
@@ -302,6 +385,6 @@
       class="hidden-frame"
       title="ارسال اطلاعات"
     ></iframe>
-    <script src="script.js?v=20261208"></script>
+    <script src="script.js?v=20261214-final"></script>
   </body>
 </html>

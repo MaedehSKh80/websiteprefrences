@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E0E0E">
+  <meta name="description" content="پیگیری وضعیت سفارش فروشگاه اینترنتی در بهزادایکام">
+  <title>پیگیری سفارش | بهزادایکام</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="stylesheet" href="style.css?v=20261214-final">
+  <link rel="stylesheet" href="tracking.css?v=20261214-final">
+</head>
+<body>
+  <div class="page-bg"></div>
+  <main class="shell tracking-shell">
+    <header class="hero tracking-hero">
+      <div class="brand-wrap">
+        <img class="brand-logo" src="assets/behzadecom-logo.webp" alt="لوگو بهزادایکام">
+        <div class="brand-copy">
+          <p class="eyebrow">BehzadEcom | بهزادایکام</p>
+          <h1>پیگیری سفارش فروشگاه</h1>
+          <p class="hero-text">وضعیت سفارش خود را با شناسه‌ای که هنگام ثبت دریافت کرده‌اید مشاهده کنید.</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="tracking-content">
+      <div class="tracking-keep-open">
+        <span class="keep-icon" aria-hidden="true">i</span>
+        <div>
+          <strong>این صفحه را نبندید</strong>
+          <p>برای پیگیری مراحل سفارش، این صفحه را باز نگه دارید. شناسه سفارش را نیز نزد خود نگه دارید تا در مراجعات بعدی بتوانید دوباره وضعیت را مشاهده کنید.</p>
+        </div>
+      </div>
+
+      <form id="trackingLookupForm" class="tracking-lookup" novalidate>
+        <label for="orderIdInput">شناسه سفارش</label>
+        <div class="lookup-row">
+          <input id="orderIdInput" name="orderId" autocomplete="off" dir="ltr" placeholder="شناسه سفارش را وارد کنید" required>
+          <button type="submit" id="lookupButton">پیگیری سفارش</button>
+        </div>
+        <p id="trackingError" class="form-error" role="alert"></p>
+      </form>
+
+      <section id="trackingResult" class="tracking-result" hidden aria-live="polite">
+        <div class="tracking-summary-card">
+          <div class="tracking-summary-head">
+            <div>
+              <span class="tracking-kicker">پرونده سفارش</span>
+              <h2 id="customerGreeting">وضعیت سفارش شما</h2>
+            </div>
+            <span id="statusBadge" class="status-badge">در حال دریافت</span>
+          </div>
+          <div class="order-id-line">
+            <span>شناسه سفارش</span>
+            <strong id="orderIdDisplay" dir="ltr"></strong>
+            <button type="button" class="copy-id-button" id="copyOrderId">کپی شناسه</button>
+            <button type="button" class="copy-id-button refresh-status-button" id="refreshStatusButton">به‌روزرسانی وضعیت</button>
+          </div>
+          <div class="tracking-facts">
+            <div><span>نام فروشگاه</span><strong id="storeNameDisplay">—</strong></div>
+            <div><span>تاریخ ثبت</span><strong id="createdDisplay">—</strong></div>
+            <div><span>آخرین وضعیت</span><strong id="updatedDisplay">—</strong></div>
+          </div>
+        </div>
+
+        <div class="timeline-card">
+          <div class="section-head">
+            <span class="section-badge">مراحل سفارش</span>
+            <h2>مسیر انجام سفارش</h2>
+          </div>
+          <ol id="statusTimeline" class="status-timeline"></ol>
+          <div id="revisionNotice" class="revision-notice" hidden></div>
+        </div>
+
+        <div id="siteDeliveryCard" class="site-delivery-card" hidden>
+          <div>
+            <span class="delivery-kicker">سایت شما آماده است</span>
+            <h2>مشاهده فروشگاه اینترنتی</h2>
+            <p>لینک سایت تحویل‌شده را از این قسمت باز کنید.</p>
+          </div>
+          <a id="siteUrlLink" href="#" target="_blank" rel="noopener">مشاهده سایت</a>
+        </div>
+
+        <div class="tracking-actions-card">
+          <div>
+            <strong>نیاز به اصلاح اطلاعات داری؟</strong>
+            <p>تا ۲۴ ساعت پس از ثبت اولیه و فقط برای یک مرتبه امکان اصلاح فرم وجود دارد.</p>
+          </div>
+          <button type="button" id="requestEditButton">درخواست اصلاح اطلاعات</button>
+        </div>
+      </section>
+
+      <footer class="site-footer tracking-footer">
+        <div>
+          <strong>بهزادایکام | BehzadEcom</strong>
+          <span>سامانه ثبت و پیگیری فروشگاه اینترنتی</span>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <dialog id="editBlockedDialog" class="consent-dialog support-dialog" aria-labelledby="editBlockedTitle">
+    <div class="dialog-mark" aria-hidden="true">!</div>
+    <h2 id="editBlockedTitle">امکان اصلاح از طریق فرم وجود ندارد</h2>
+    <p id="editBlockedMessage">مهلت ۲۴ ساعته به پایان رسیده یا از فرصت یک‌باره اصلاح استفاده کرده‌اید.</p>
+    <p>برای اطلاع از هزینه و شرایط اصلاحیه با پشتیبانی VIP در ارتباط باشید.</p>
+    <div class="dialog-actions">
+      <button type="button" class="secondary" id="editBlockedClose">بستن</button>
+      <a class="button-link" href="https://t.me/bezadecom_vip" target="_blank" rel="noopener">پیام به پشتیبانی VIP</a>
+    </div>
+  </dialog>
+
+  <script src="tracking.js?v=20261214-final" defer></script>
+</body>
+</html>
